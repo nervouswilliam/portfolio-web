@@ -12,14 +12,26 @@ export function AuthProvider({ children }) {
     if (!backendConfigured) return undefined;
     let alive = true;
     let subscription;
+    let verifiedOwnerId = null; // the user we already confirmed as owner
 
     const apply = async (supabase, session) => {
       if (!alive) return;
-      if (!session) return setState({ status: "signed-out", session: null });
+      if (!session) {
+        verifiedOwnerId = null;
+        return setState({ status: "signed-out", session: null });
+      }
+      // Supabase re-announces the same session whenever the tab regains focus (and on every
+      // token refresh). For a user we already verified, just keep the newer session. Showing
+      // the spinner would unmount the dashboard and wipe whatever is being edited.
+      if (verifiedOwnerId === session.user.id) {
+        return setState((s) => (s.status === "owner" ? { ...s, session } : s));
+      }
       setState({ status: "checking", session });
       const { data, error } = await supabase.rpc("is_owner");
       if (!alive) return;
-      setState({ status: !error && data === true ? "owner" : "not-owner", session });
+      const isOwner = !error && data === true;
+      verifiedOwnerId = isOwner ? session.user.id : null;
+      setState({ status: isOwner ? "owner" : "not-owner", session });
     };
 
     getSupabase().then((supabase) => {
