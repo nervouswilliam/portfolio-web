@@ -125,6 +125,7 @@ const isStr = (v) => typeof v === "string" && v.trim().length > 0;
 // type -> keys that must be arrays when present
 const BLOCK_ARRAYS = {
   textCard: ["paragraphs"],
+  imageCard: [],
   listCard: ["items"],
   sectionsCard: ["sections"],
   gridCards: ["items"],
@@ -154,6 +155,7 @@ export function validateProjectDetail(d) {
         for (const key of BLOCK_ARRAYS[b.type]) {
           if (b[key] !== undefined && !Array.isArray(b[key])) errors.push(`${at}: "${key}" must be a list.`);
         }
+        if (b.type === "imageCard" && !(typeof b.src === "string" && isSafeImage(b.src))) errors.push(`${at}: an image block needs "src" as an http(s) URL or a site path starting with "/".`);
         if (b.type === "dataTable" && Array.isArray(b.rows) && !b.rows.every(Array.isArray)) errors.push(`${at}: every table row must be a list of cells.`);
       });
     });

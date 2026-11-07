@@ -192,6 +192,36 @@ function TextCard({ title, paragraphs = [] }) {
   );
 }
 
+// A picture (architecture diagram, screenshot) with an optional caption. Click to open it full size.
+function ImageCard({ title, src, alt, caption }) {
+  if (!src) return null;
+  return (
+    <Card sx={{ mb: 3 }}>
+      <CardContent>
+        {title && (
+          <Typography variant="h5" sx={{ fontWeight: "bold", mb: 2 }}>
+            {title}
+          </Typography>
+        )}
+        <Box
+          component="a"
+          href={src}
+          target="_blank"
+          rel="noopener noreferrer"
+          sx={{ display: "block", border: 1, borderColor: "divider", borderRadius: 1, overflow: "hidden", bgcolor: "#fff" }}
+        >
+          <Box component="img" src={src} alt={alt || title || ""} loading="lazy" sx={{ display: "block", width: "100%", height: "auto" }} />
+        </Box>
+        {caption && (
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+            {caption}
+          </Typography>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 function ListCard({ title, description, items = [] }) {
   return (
     <Card sx={{ mb: 3 }}>
@@ -478,6 +508,7 @@ function TeamGrid({ title, members = [], footerNote }) {
 
 const BLOCK_COMPONENTS = {
   textCard: TextCard,
+  imageCard: ImageCard,
   listCard: ListCard,
   sectionsCard: SectionsCard,
   gridCards: GridCards,
